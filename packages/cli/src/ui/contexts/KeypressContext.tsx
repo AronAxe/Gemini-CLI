@@ -18,10 +18,11 @@ import {
 import { ESC } from '../utils/input.js';
 import { parseMouseEvent } from '../utils/mouse.js';
 import { FOCUS_IN, FOCUS_OUT } from '../hooks/useFocus.js';
+import { appEvents, AppEvent } from '../../utils/events.js';
 
 export const BACKSLASH_ENTER_TIMEOUT = 5;
 export const ESC_TIMEOUT = 50;
-export const PASTE_TIMEOUT = 50;
+export const PASTE_TIMEOUT = 30_000;
 
 // Parse the key itself
 const KEY_INFO_MAP: Record<
@@ -211,7 +212,12 @@ function bufferPaste(
         key = yield;
         clearTimeout(timeoutId);
 
-        if (key === null || key.name === 'paste-end') {
+        if (key === null) {
+          appEvents.emit(AppEvent.PasteTimeout);
+          break;
+        }
+
+        if (key.name === 'paste-end') {
           break;
         }
         buffer += key.sequence;
@@ -224,6 +230,7 @@ function bufferPaste(
           meta: false,
           shift: false,
           paste: true,
+          insertable: true,
           sequence: buffer,
         });
       }
@@ -273,6 +280,7 @@ function* emitKeys(
     let meta = false;
     let shift = false;
     let code = undefined;
+    let insertable = false;
 
     if (ch === ESC) {
       escaped = true;
@@ -358,13 +366,15 @@ function* emitKeys(
 
         // skip modifier
         if (ch === ';') {
-          ch = yield;
-          sequence += ch;
-
-          // collect as many digits as possible
-          while (ch >= '0' && ch <= '9') {
+          while (ch === ';') {
             ch = yield;
             sequence += ch;
+
+            // collect as many digits as possible
+            while (ch >= '0' && ch <= '9') {
+              ch = yield;
+              sequence += ch;
+            }
           }
         } else if (ch === '<') {
           // SGR mouse mode
@@ -393,13 +403,20 @@ function* emitKeys(
         const cmd = sequence.slice(cmdStart);
         let match;
 
-        if ((match = /^(\d+)(?:;(\d+))?([~^$u])$/.exec(cmd))) {
-          code += match[1] + match[3];
-          // Defaults to '1' if no modifier exists, resulting in a 0 modifier value
-          modifier = parseInt(match[2] ?? '1', 10) - 1;
-        } else if ((match = /^((\d;)?(\d))?([A-Za-z])$/.exec(cmd))) {
-          code += match[4];
-          modifier = parseInt(match[3] ?? '1', 10) - 1;
+        if ((match = /^(\d+)(?:;(\d+))?(?:;(\d+))?([~^$u])$/.exec(cmd))) {
+          if (match[1] === '27' && match[3] && match[4] === '~') {
+            // modifyOtherKeys format: CSI 27 ; modifier ; key ~
+            // Treat as CSI u: key + 'u'
+            code += match[3] + 'u';
+            modifier = parseInt(match[2] ?? '1', 10) - 1;
+          } else {
+            code += match[1] + match[4];
+            // Defaults to '1' if no modifier exists, resulting in a 0 modifier value
+            modifier = parseInt(match[2] ?? '1', 10) - 1;
+          }
+        } else if ((match = /^(\d+)?(?:;(\d+))?([A-Za-z])$/.exec(cmd))) {
+          code += match[3];
+          modifier = parseInt(match[2] ?? match[1] ?? '1', 10) - 1;
         } else {
           code += cmd;
         }
@@ -455,6 +472,7 @@ function* emitKeys(
     } else if (ch === ' ') {
       name = 'space';
       meta = escaped;
+      insertable = true;
     } else if (!escaped && ch <= '\x1a') {
       // ctrl+letter
       name = String.fromCharCode(ch.charCodeAt(0) + 'a'.charCodeAt(0) - 1);
@@ -464,6 +482,7 @@ function* emitKeys(
       name = ch.toLowerCase();
       shift = /^[A-Z]$/.exec(ch) !== null;
       meta = escaped;
+      insertable = true;
     } else if (MAC_ALT_KEY_CHARACTER_MAP[ch] && process.platform === 'darwin') {
       name = MAC_ALT_KEY_CHARACTER_MAP[ch];
       meta = true;
@@ -479,12 +498,16 @@ function* emitKeys(
         meta,
         shift,
         paste: false,
+        insertable: false,
         sequence: ESC,
       });
     } else if (escaped) {
       // Escape sequence timeout
       name = ch.length ? undefined : 'escape';
       meta = true;
+    } else {
+      // Any other character is considered printable.
+      insertable = true;
     }
 
     if (
@@ -497,6 +520,7 @@ function* emitKeys(
         meta,
         shift,
         paste: false,
+        insertable,
         sequence,
       });
     }
@@ -510,6 +534,7 @@ export interface Key {
   meta: boolean;
   shift: boolean;
   paste: boolean;
+  insertable: boolean;
   sequence: string;
 }
 
@@ -583,16 +608,8 @@ export function KeypressProvider({
     }
 
     stdin.on('data', dataListener);
-
     return () => {
-      // flush buffers by sending null key
-      backslashBufferer(null);
-      pasteBufferer(null);
-      // flush by sending empty string to the data listener
-      dataListener('');
       stdin.removeListener('data', dataListener);
-
-      // Restore the terminal to its original state.
       if (wasRaw === false) {
         setRawMode(false);
       }
