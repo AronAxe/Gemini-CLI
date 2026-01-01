@@ -7,29 +7,29 @@
         "slug": "docs"
       },
       {
-        "label": "Architecture overview",
+        "label": "Architecture Overview",
         "slug": "docs/architecture"
       },
       {
-        "label": "Contribution guide",
+        "label": "Contribution Guide",
         "slug": "docs/contributing"
       }
     ]
   },
   {
-    "label": "Get started",
+    "label": "Get Started",
     "items": [
       {
-        "label": "Gemini CLI quickstart",
+        "label": "Gemini CLI Quickstart",
         "slug": "docs/get-started"
-      },
-      {
-        "label": "Gemini 3 on Gemini CLI",
-        "slug": "docs/get-started/gemini-3"
       },
       {
         "label": "Authentication",
         "slug": "docs/get-started/authentication"
+      },
+      {
+        "label": "Authentication Setup",
+        "slug": "docs/auth-setup"
       },
       {
         "label": "Configuration",
@@ -61,7 +61,7 @@
         "slug": "docs/cli/checkpointing"
       },
       {
-        "label": "Custom commands",
+        "label": "Custom Commands",
         "slug": "docs/cli/custom-commands"
       },
       {
@@ -69,28 +69,20 @@
         "slug": "docs/cli/enterprise"
       },
       {
-        "label": "Headless mode",
+        "label": "Headless Mode",
         "slug": "docs/cli/headless"
       },
       {
-        "label": "Keyboard shortcuts",
+        "label": "Keyboard Shortcuts",
         "slug": "docs/cli/keyboard-shortcuts"
       },
       {
-        "label": "Model selection",
+        "label": "Model Selection",
         "slug": "docs/cli/model"
       },
       {
         "label": "Sandbox",
         "slug": "docs/cli/sandbox"
-      },
-      {
-        "label": "Session Management",
-        "slug": "docs/cli/session-management"
-      },
-      {
-        "label": "Settings",
-        "slug": "docs/cli/settings"
       },
       {
         "label": "Telemetry",
@@ -101,7 +93,7 @@
         "slug": "docs/cli/themes"
       },
       {
-        "label": "Token caching",
+        "label": "Token Caching",
         "slug": "docs/cli/token-caching"
       },
       {
@@ -115,10 +107,6 @@
       {
         "label": "Uninstall",
         "slug": "docs/cli/uninstall"
-      },
-      {
-        "label": "System prompt override",
-        "slug": "docs/cli/system-prompt"
       }
     ]
   },
@@ -151,19 +139,23 @@
         "slug": "docs/tools"
       },
       {
-        "label": "File system",
+        "label": "File System",
         "slug": "docs/tools/file-system"
+      },
+      {
+        "label": "Multi-File Read",
+        "slug": "docs/tools/multi-file"
       },
       {
         "label": "Shell",
         "slug": "docs/tools/shell"
       },
       {
-        "label": "Web fetch",
+        "label": "Web Fetch",
         "slug": "docs/tools/web-fetch"
       },
       {
-        "label": "Web search",
+        "label": "Web Search",
         "slug": "docs/tools/web-search"
       },
       {
@@ -175,7 +167,7 @@
         "slug": "docs/tools/todos"
       },
       {
-        "label": "MCP servers",
+        "label": "MCP Servers",
         "slug": "docs/tools/mcp-server"
       }
     ]
@@ -188,45 +180,24 @@
         "slug": "docs/extensions"
       },
       {
-        "label": "Get started with extensions",
+        "label": "Get Started with Extensions",
         "slug": "docs/extensions/getting-started-extensions"
       },
       {
-        "label": "Extension releasing",
+        "label": "Extension Releasing",
         "slug": "docs/extensions/extension-releasing"
       }
     ]
   },
   {
-    "label": "Hooks",
-    "items": [
-      {
-        "label": "Introduction",
-        "slug": "docs/hooks"
-      },
-      {
-        "label": "Writing hooks",
-        "slug": "docs/hooks/writing-hooks"
-      },
-      {
-        "label": "Hooks reference",
-        "slug": "docs/hooks/reference"
-      },
-      {
-        "label": "Best practices",
-        "slug": "docs/hooks/best-practices"
-      }
-    ]
-  },
-  {
-    "label": "IDE integration",
+    "label": "IDE Integration",
     "items": [
       {
         "label": "Introduction",
         "slug": "docs/ide-integration"
       },
       {
-        "label": "IDE companion spec",
+        "label": "IDE Companion Spec",
         "slug": "docs/ide-integration/ide-companion-spec"
       }
     ]
@@ -243,33 +214,16 @@
         "slug": "docs/releases"
       },
       {
-        "label": "Integration tests",
+        "label": "Changelog",
+        "slug": "docs/changelogs"
+      },
+      {
+        "label": "Integration Tests",
         "slug": "docs/integration-tests"
       },
       {
-        "label": "Issue and PR automation",
+        "label": "Issue and PR Automation",
         "slug": "docs/issue-and-pr-automation"
-      }
-    ]
-  },
-  {
-    "label": "Releases",
-    "items": [
-      {
-        "label": "Release notes",
-        "slug": "docs/changelogs/"
-      },
-      {
-        "label": "Latest release",
-        "slug": "docs/changelogs/latest"
-      },
-      {
-        "label": "Preview release",
-        "slug": "docs/changelogs/preview"
-      },
-      {
-        "label": "Changelog",
-        "slug": "docs/changelogs/releases"
       }
     ]
   },
@@ -285,11 +239,11 @@
         "slug": "docs/troubleshooting"
       },
       {
-        "label": "Quota and pricing",
+        "label": "Quota and Pricing",
         "slug": "docs/quota-and-pricing"
       },
       {
-        "label": "Terms of service",
+        "label": "Terms of Service",
         "slug": "docs/tos-privacy"
       }
     ]
